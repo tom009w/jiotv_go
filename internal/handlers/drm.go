@@ -114,10 +114,10 @@ func LiveMpdHandler(c *fiber.Ctx) error {
 
 func generateDateTime() string {
 	currentTime := time.Now()
-	formattedDateTime := fmt.Sprintf("%02d%02d%02d%02d%02d%03d",
+	formattedDateTime := fmt.Sprintf("%02d%02d%02d%02d%02d%02d",
 		currentTime.Year()%100, currentTime.Month(), currentTime.Day(),
 		currentTime.Hour(), currentTime.Minute(),
-		currentTime.Nanosecond()/1000000)
+		currentTime.Second())
 	return formattedDateTime
 }
 
@@ -145,16 +145,27 @@ func DRMKeyHandler(c *fiber.Ctx) error {
 	resp := fasthttp.AcquireResponse()
 	defer fasthttp.ReleaseResponse(resp)
 
-	// Perform the HTTP GET request
+	// Perform the HTTP request
 	if err := client.Do(req, resp); err != nil {
 		utils.Log.Panic(err)
 	}
 
-	// Get the cookies from the response
-	cookies := resp.Header.Peek("Set-Cookie")
+	// Get all the cookies from the response
+	var cookieParts []string
+	resp.Header.VisitAll(func(key, value []byte) {
+		if strings.EqualFold(string(key), "Set-Cookie") {
+			cookie := string(value)
+			if idx := strings.Index(cookie, ";"); idx != -1 {
+				cookie = cookie[:idx]
+			}
+			cookieParts = append(cookieParts, cookie)
+		}
+	})
 
 	// Set the cookies in the request
-	c.Request().Header.Set("Cookie", string(cookies))
+	if len(cookieParts) > 0 {
+		c.Request().Header.Set("Cookie", strings.Join(cookieParts, "; "))
+	}
 
 	decoded_url, err := internalUtils.DecryptURLParam("auth", auth)
 	if err != nil {
@@ -166,16 +177,16 @@ func DRMKeyHandler(c *fiber.Ctx) error {
 	c.Request().Header.Set("accesstoken", TV.AccessToken)
 	c.Request().Header.Set("Connection", "keep-alive")
 	c.Request().Header.Set("os", "android")
-	c.Request().Header.Set("appName", "RJIL_JioTV")
-	c.Request().Header.Set("subscriberId", TV.Crm)
+	c.Request().Header.Set("appname", "RJIL_JioTV")
+	c.Request().Header.Set("subscriberid", TV.Crm)
 	c.Request().Header.Set("User-Agent", PLAYER_USER_AGENT)
 	c.Request().Header.Set("ssotoken", TV.SsoToken)
 	c.Request().Header.Set("x-platform", "android")
 	c.Request().Header.Set("srno", generateDateTime())
 	c.Request().Header.Set("crmid", TV.Crm)
 	c.Request().Header.Set("channelid", channel_id)
-	c.Request().Header.Set("uniqueId", TV.UniqueID)
-	c.Request().Header.Set("versionCode", headers.VersionCode389)
+	c.Request().Header.Set("uniqueid", TV.UniqueID)
+	c.Request().Header.Set("versioncode", headers.VersionCode389)
 	c.Request().Header.Set("usergroup", "tvYR7NSNn7rymo3F")
 	c.Request().Header.Set("devicetype", "phone")
 	c.Request().Header.Set("Accept-Encoding", "gzip, deflate")
