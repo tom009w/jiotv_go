@@ -30,13 +30,13 @@ const (
 
 	// User agents
 	UserAgentOkHttp = "okhttp/4.2.2"
-	UserAgentPlayTV = "plaYtv/7.1.7 (Linux;Android 8.1.0) ExoPlayerLib/2.11.7"
+	UserAgentPlayTV = "plaYtv/8.1.0 (Linux;Android 13) ExoPlayerLib/2.18.2"
 
 	// Device info
 	DeviceTypePhone = "phone"
 	OSAndroid       = "android"
-	VersionCode315  = "315"
- 	VersionCode389  = "389"
+	VersionCode315  = "442"
+	VersionCode389  = "442"
 
 	// API Key
 	APIKeyJio = "l7xx75e822925f184370b2e25170c5d5820a"

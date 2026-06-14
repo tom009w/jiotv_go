@@ -97,9 +97,9 @@ func TestGenerateDateTime(t *testing.T) {
 				t.Errorf("generateDateTime() returned empty string")
 			}
 
-			// Validate the format: should be 13 characters (YYMMDDHHMMMMS)
-			if len(got) != 13 {
-				t.Errorf("generateDateTime() length = %v, want 13", len(got))
+			// Validate the format: should be 12 characters (YYMMDDHHMMSS)
+			if len(got) != 12 {
+				t.Errorf("generateDateTime() length = %v, want 12", len(got))
 			}
 
 			// All characters should be digits
@@ -107,13 +107,6 @@ func TestGenerateDateTime(t *testing.T) {
 				if c < '0' || c > '9' {
 					t.Errorf("generateDateTime() character at position %d should be digit, got %c", i, c)
 				}
-			}
-
-			// Test that consecutive calls return different values (due to millisecond precision)
-			got2 := generateDateTime()
-			if got == got2 {
-				// This might occasionally happen if called in same millisecond, so just log it
-				t.Logf("generateDateTime() returned same value twice: %s", got)
 			}
 		})
 	}
